@@ -55,11 +55,11 @@ export const App: React.FC = () => {
 
       <div className="todoapp__content">
         <header className="todoapp__header">
-          {visibleTodos.length > 0 && (
+          {allTodos.length > 0 && (
             <button
               type="button"
               className={cn('todoapp__toggle-all', {
-                active: visibleTodos.every(t => t.completed),
+                active: allTodos.every(t => t.completed),
               })}
               data-cy="ToggleAllButton"
             />
@@ -115,10 +115,10 @@ export const App: React.FC = () => {
         </section>
 
         {/* Hide the footer if there are no todos */}
-        {visibleTodos.length > 0 && (
+        {allTodos.length > 0 && (
           <footer className="todoapp__footer" data-cy="Footer">
             <span className="todo-count" data-cy="TodosCounter">
-              {visibleTodos.filter(t => !t.completed).length + ' items left'}
+              {allTodos.filter(t => !t.completed).length + ' items left'}
             </span>
 
             <nav className="filter" data-cy="Filter">
