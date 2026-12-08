@@ -8,19 +8,21 @@ import { ErrorNotification } from './components/ErrorNotification';
 import { Footer } from './components/Footer/Footer';
 import { Header } from './components/Header/Header';
 import { TodoList } from './components/TodoList/TodoList';
+import { Status } from './types/Status';
+import { ErrorMessage } from './types/ErrorMessage';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [status, setStatus] = useState<'all' | 'active' | 'completed'>('all');
+  const [errorMessage, setErrorMessage] = useState<ErrorMessage | ''>('');
+  const [status, setStatus] = useState<Status>(Status.All);
 
   const visibleTodos = useMemo(() => {
     return todos.filter(todo => {
-      if (status === 'active') {
+      if (status === Status.Active) {
         return !todo.completed;
       }
 
-      if (status === 'completed') {
+      if (status === Status.Completed) {
         return todo.completed;
       }
 
@@ -34,7 +36,7 @@ export const App: React.FC = () => {
         setTodos(todosFromServer);
       })
       .catch(() => {
-        setErrorMessage('Unable to load todos');
+        setErrorMessage(ErrorMessage.Load);
       });
   }, []);
 
