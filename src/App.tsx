@@ -140,8 +140,11 @@ export const App: React.FC = () => {
 
                   {/* 'is-active' class puts this modal on top of the todo */}
                   <div data-cy="TodoLoader" className="modal overlay">
-                    <div className={'modal-background'
-                    + 'has-background-white-ter'} />
+                    <div
+                      className={
+                        'modal-background ' + 'has-background-white-ter'
+                      }
+                    />
                     <div className="loader" />
                   </div>
                 </div>
@@ -170,8 +173,9 @@ export const App: React.FC = () => {
 
               <a
                 href="#/active"
-                className={`filter__link ${filter === 'active' ? 'selected' : ''
-                  }`}
+                className={`filter__link ${
+                  filter === 'active' ? 'selected' : ''
+                }`}
                 data-cy="FilterLinkActive"
                 onClick={() => setFilter('active')}
               >
@@ -180,8 +184,9 @@ export const App: React.FC = () => {
 
               <a
                 href="#/completed"
-                className={`filter__link ${filter === 'completed' ? 'selected' : ''
-                  }`}
+                className={`filter__link ${
+                  filter === 'completed' ? 'selected' : ''
+                }`}
                 data-cy="FilterLinkCompleted"
                 onClick={() => setFilter('completed')}
               >
@@ -206,8 +211,9 @@ export const App: React.FC = () => {
 
       <div
         data-cy="ErrorNotification"
-        className={`notification is-danger is-light has-text-weight-normal ${errorMessage ? '' : 'hidden'
-          }`}
+        className={`notification is-danger is-light has-text-weight-normal ${
+          errorMessage ? '' : 'hidden'
+        }`}
       >
         <button
           data-cy="HideErrorButton"
