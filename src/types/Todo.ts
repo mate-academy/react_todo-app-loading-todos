@@ -4,3 +4,9 @@ export interface Todo {
   title: string;
   completed: boolean;
 }
+
+export enum Filter {
+  All,
+  Active,
+  Completed,
+}
