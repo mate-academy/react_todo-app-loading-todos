@@ -1,10 +1,253 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable jsx-a11y/control-has-associated-label */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
 import { UserWarning } from './UserWarning';
-import { USER_ID } from './api/todos';
+import {
+  deleteTodos,
+  getTodos,
+  postTodos,
+  updateTodos,
+  USER_ID,
+} from './api/todos';
+
+import { Header } from './components/Header';
+import { TodoList } from './components/TodoList';
+import { Footer } from './components/Footer';
+import { ErrorNotification } from './components/ErrorNotification';
+
+import { Todo } from './types/Todo';
 
 export const App: React.FC = () => {
+  const [todos, setTodos] = useState<Todo[] | []>([]);
+
+  const [title, setTitle] = useState('');
+
+  const [todoPostIsLoading, setTodoPostIsLoading] = useState(false);
+
+  const [isErrorHidden, setIsErrorHidden] = useState(true);
+  const [typeOfError, setTypeOfError] = useState('');
+
+  const [countOfPosts, setCountOfPosts] = useState(0);
+
+  const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    getTodos()
+      .then(todosApi => {
+        let currCount = 0;
+
+        setTodos(todosApi);
+        todosApi.forEach(todoApi => {
+          if (!todoApi.completed) {
+            currCount++;
+          }
+        });
+        setCountOfPosts(currCount);
+        setIsErrorHidden(true);
+      })
+      .catch(() => {
+        setIsErrorHidden(false);
+        setTypeOfError('Unable to load todos');
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!isErrorHidden) {
+      const timer = setTimeout(() => {
+        setIsErrorHidden(true);
+      }, 3000);
+
+      return () => {
+        clearTimeout(timer);
+      };
+    }
+  }, [isErrorHidden]);
+
+  const handleInputNewTodo = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+  };
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (title.trim() !== '') {
+      const todo: Omit<Todo, 'id'> = {
+        userId: USER_ID,
+        title: title,
+        completed: false,
+      };
+
+      setTodos(prev => [...prev, { ...todo, id: 0 }]);
+      setTodoPostIsLoading(true);
+
+      postTodos(todo)
+        .then(todoReceived => {
+          setTodos(prev =>
+            prev.map(prevTodo => {
+              if (prevTodo.id === 0) {
+                return todoReceived;
+              }
+
+              return prevTodo;
+            }),
+          );
+          setIsErrorHidden(true);
+        })
+        .catch(() => {
+          setIsErrorHidden(false);
+          setTypeOfError('Unable to add a todo');
+        })
+        .finally(() => {
+          setTodoPostIsLoading(false);
+        });
+    } else {
+      setIsErrorHidden(false);
+      setTypeOfError('Title should not be empty');
+    }
+
+    setCountOfPosts(prev => prev + 1);
+    setTitle('');
+  };
+
+  const onDelete = (clearId: number) => {
+    const currCompleted = todos.find(todo => todo.id === clearId);
+    const clearTodos = todos.filter(todo => todo.id !== clearId);
+
+    setTodos(clearTodos);
+    deleteTodos(clearId)
+      .then(() => {
+        setTodos(todos.filter(todo => todo.id !== clearId));
+
+        if (!currCompleted?.completed) {
+          setCountOfPosts(prev => prev - 1);
+        }
+
+        setIsErrorHidden(true);
+      })
+      .catch(() => {
+        setIsErrorHidden(false);
+        setTypeOfError('Unable to delete a todo');
+      })
+      .finally(() => {
+        setTodoPostIsLoading(false);
+      });
+  };
+
+  const handleUpdateTitle = (todoUpdate: Todo, newTitle: string) => {
+    setTodoPostIsLoading(true);
+    if (newTitle.trim() !== '') {
+      updateTodos({ title: newTitle }, todoUpdate.id)
+        .then(todoServer => {
+          setTodos(
+            todos.map(todo => {
+              if (todo.id === todoUpdate.id) {
+                return todoServer;
+              }
+
+              return todo;
+            }),
+          );
+
+          setIsErrorHidden(true);
+        })
+        .catch(() => {
+          setIsErrorHidden(false);
+          setTypeOfError('Unable to update a todo title');
+        })
+        .finally(() => {
+          setTodoPostIsLoading(false);
+        });
+    }
+  };
+
+  const handleUpdateComplete = (todoCompleted: Todo) => {
+    setTodos(prev => {
+      return prev.map(todo => {
+        if (todo.id === todoCompleted.id) {
+          return todoCompleted;
+        }
+
+        return todo;
+      });
+    });
+  };
+
+  const handleCompleteErrors = () => {
+    setIsErrorHidden(false);
+    setTypeOfError('Unable to update a todo completed');
+  };
+
+  const handleCountActiveTodos = (checked: boolean) => {
+    if (checked) {
+      setCountOfPosts(prev => prev - 1);
+    } else {
+      setCountOfPosts(prev => prev + 1);
+    }
+  };
+
+  const handleErrorHidden = () => {
+    setIsErrorHidden(true);
+  };
+
+  const filterTodos = () => {
+    let todosByFilter: Todo[] = [...todos];
+
+    switch (filter) {
+      case 'active':
+        return (todosByFilter = todosByFilter.filter(
+          todo => todo.completed === false,
+        ));
+      case 'completed':
+        return (todosByFilter = todosByFilter.filter(todo => todo.completed));
+      default:
+        return todosByFilter;
+    }
+  };
+
+  const handleTodos = (changedTodos: Todo[]) => {
+    setTodos(changedTodos);
+  };
+
+  const handleClearCompletedTodo = () => {
+    const promises = todos.filter(todo => {
+      if (todo.completed) {
+        return deleteTodos(todo.id);
+      }
+    });
+
+    Promise.all(promises)
+      .then(() => {
+        setTodos(prev => {
+          return prev.filter(todo => !todo.completed);
+        });
+        setIsErrorHidden(true);
+      })
+      .catch(() => {
+        setIsErrorHidden(false);
+        setTypeOfError('Unable to delete a todo');
+      })
+      .finally(() => {
+        setTodoPostIsLoading(false);
+      });
+  };
+
+  const handleLoading = () => {
+    setTodoPostIsLoading(true);
+  };
+
+  const handleFilter = (nameOfFilter: string) => {
+    setFilter(nameOfFilter);
+  };
+
+  const handleCountClear = (num: number) => {
+    const completedTodos = todos.filter(todo => todo.completed);
+
+    if (num === 0) {
+      setCountOfPosts(0);
+    } else if (num === 1) {
+      setCountOfPosts(completedTodos.length);
+    }
+  };
+
   if (!USER_ID) {
     return <UserWarning />;
   }
@@ -14,191 +257,42 @@ export const App: React.FC = () => {
       <h1 className="todoapp__title">todos</h1>
 
       <div className="todoapp__content">
-        <header className="todoapp__header">
-          {/* this button should have `active` class only if all todos are completed */}
-          <button
-            type="button"
-            className="todoapp__toggle-all active"
-            data-cy="ToggleAllButton"
+        <Header
+          todos={todos}
+          title={title}
+          handleTodos={handleTodos}
+          handleCompleteErrors={handleCompleteErrors}
+          handleInputNewTodo={handleInputNewTodo}
+          handleFormSubmit={handleFormSubmit}
+          handleCountClear={handleCountClear}
+        />
+
+        <TodoList
+          todos={filterTodos()}
+          handleCountActiveTodos={handleCountActiveTodos}
+          todoPostIsLoading={todoPostIsLoading}
+          onDelete={onDelete}
+          handleUpdateTitle={handleUpdateTitle}
+          handleCompleteErrors={handleCompleteErrors}
+          handleUpdateComplete={handleUpdateComplete}
+        />
+
+        {todos.length >= 1 && (
+          <Footer
+            todos={todos}
+            handleLoading={handleLoading}
+            handleFilter={handleFilter}
+            countOfPosts={countOfPosts}
+            handleClearCompletedTodo={handleClearCompletedTodo}
           />
-
-          {/* Add a todo on form submit */}
-          <form>
-            <input
-              data-cy="NewTodoField"
-              type="text"
-              className="todoapp__new-todo"
-              placeholder="What needs to be done?"
-            />
-          </form>
-        </header>
-
-        <section className="todoapp__main" data-cy="TodoList">
-          {/* This is a completed todo */}
-          <div data-cy="Todo" className="todo completed">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-                checked
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Completed Todo
-            </span>
-
-            {/* Remove button appears only on hover */}
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-
-            {/* overlay will cover the todo while it is being deleted or updated */}
-            <div data-cy="TodoLoader" className="modal overlay">
-              <div className="modal-background has-background-white-ter" />
-              <div className="loader" />
-            </div>
-          </div>
-
-          {/* This todo is an active todo */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Not Completed Todo
-            </span>
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-
-            <div data-cy="TodoLoader" className="modal overlay">
-              <div className="modal-background has-background-white-ter" />
-              <div className="loader" />
-            </div>
-          </div>
-
-          {/* This todo is being edited */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            {/* This form is shown instead of the title and remove button */}
-            <form>
-              <input
-                data-cy="TodoTitleField"
-                type="text"
-                className="todo__title-field"
-                placeholder="Empty todo will be deleted"
-                value="Todo is being edited now"
-              />
-            </form>
-
-            <div data-cy="TodoLoader" className="modal overlay">
-              <div className="modal-background has-background-white-ter" />
-              <div className="loader" />
-            </div>
-          </div>
-
-          {/* This todo is in loadind state */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Todo is being saved now
-            </span>
-
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-
-            {/* 'is-active' class puts this modal on top of the todo */}
-            <div data-cy="TodoLoader" className="modal overlay is-active">
-              <div className="modal-background has-background-white-ter" />
-              <div className="loader" />
-            </div>
-          </div>
-        </section>
-
-        {/* Hide the footer if there are no todos */}
-        <footer className="todoapp__footer" data-cy="Footer">
-          <span className="todo-count" data-cy="TodosCounter">
-            3 items left
-          </span>
-
-          {/* Active link should have the 'selected' class */}
-          <nav className="filter" data-cy="Filter">
-            <a
-              href="#/"
-              className="filter__link selected"
-              data-cy="FilterLinkAll"
-            >
-              All
-            </a>
-
-            <a
-              href="#/active"
-              className="filter__link"
-              data-cy="FilterLinkActive"
-            >
-              Active
-            </a>
-
-            <a
-              href="#/completed"
-              className="filter__link"
-              data-cy="FilterLinkCompleted"
-            >
-              Completed
-            </a>
-          </nav>
-
-          {/* this button should be disabled if there are no completed todos */}
-          <button
-            type="button"
-            className="todoapp__clear-completed"
-            data-cy="ClearCompletedButton"
-          >
-            Clear completed
-          </button>
-        </footer>
+        )}
       </div>
 
-      {/* DON'T use conditional rendering to hide the notification */}
-      {/* Add the 'hidden' class to hide the message smoothly */}
-      <div
-        data-cy="ErrorNotification"
-        className="notification is-danger is-light has-text-weight-normal"
-      >
-        <button data-cy="HideErrorButton" type="button" className="delete" />
-        {/* show only one message at a time */}
-        Unable to load todos
-        <br />
-        Title should not be empty
-        <br />
-        Unable to add a todo
-        <br />
-        Unable to delete a todo
-        <br />
-        Unable to update a todo
-      </div>
+      <ErrorNotification
+        isErrorHidden={isErrorHidden}
+        typeOfError={typeOfError}
+        handleErrorHidden={handleErrorHidden}
+      />
     </div>
   );
 };
