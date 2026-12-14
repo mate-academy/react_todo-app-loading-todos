@@ -20,23 +20,23 @@ export const Header: React.FC<Props> = ({
     <header className="todoapp__header">
       {/* this button should have `active` class only if all todos are completed */}
       {todos.length > 0 && (
-      <button
-        type="button"
-        className={classNames('todoapp__toggle-all', {
-          active: todos.every(todo => todo.completed),
-        })}
-        data-cy="ToggleAllButton"
-        onClick={() => {
-          const allCompleted = todos.every(todo => todo.completed);
+        <button
+          type="button"
+          className={classNames('todoapp__toggle-all', {
+            active: todos.every(todo => todo.completed),
+          })}
+          data-cy="ToggleAllButton"
+          onClick={() => {
+            const allCompleted = todos.every(todo => todo.completed);
 
-          setTodos(
-            todos.map(todo => ({
-              ...todo,
-              completed: !allCompleted,
-            })),
-          );
-        }}
-      />
+            setTodos(
+              todos.map(todo => ({
+                ...todo,
+                completed: !allCompleted,
+              })),
+            );
+          }}
+        />
       )}
 
       <form
