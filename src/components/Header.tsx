@@ -19,6 +19,7 @@ export const Header: React.FC<Props> = ({
   return (
     <header className="todoapp__header">
       {/* this button should have `active` class only if all todos are completed */}
+      {todos.length > 0 && (
       <button
         type="button"
         className={classNames('todoapp__toggle-all', {
@@ -36,6 +37,7 @@ export const Header: React.FC<Props> = ({
           );
         }}
       />
+      )}
 
       <form
         onSubmit={e => {
