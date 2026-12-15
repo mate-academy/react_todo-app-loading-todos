@@ -8,8 +8,8 @@ interface LoaderProps {
 }
 
 export function Loader({
-  size = 60,
-  color = '#4fa94d',
+  size = 80,
+  color = '#34b115',
   fullScreen = false,
 }: LoaderProps) {
   const wrapperStyle: CSSProperties = fullScreen
