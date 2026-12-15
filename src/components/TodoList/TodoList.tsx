@@ -3,9 +3,10 @@ import { Todo } from '../../types/Todo';
 
 type Props = {
   todos: Todo[];
+  onDelete: (todoId: number) => void;
 };
 
-export const TodoList = ({ todos }: Props) => {
+export const TodoList = ({ todos, onDelete }: Props) => {
   return (
     <section className="todoapp__main" data-cy="TodoList">
       {todos.map(todo => (
@@ -29,7 +30,8 @@ export const TodoList = ({ todos }: Props) => {
           </span>
 
           {/* Remove button appears only on hover */}
-          <button type="button" className="todo__remove" data-cy="TodoDelete">
+          <button type="button" className="todo__remove" data-cy="TodoDelete"
+          onClick={() => onDelete(todo.id)}>
             ×
           </button>
 

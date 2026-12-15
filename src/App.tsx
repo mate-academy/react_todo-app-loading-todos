@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/control-has-associated-label */
 import React, { useEffect, useMemo, useState } from 'react';
 import { UserWarning } from './UserWarning';
-import { getTodos, USER_ID } from './api/todos';
+import { getTodos, addTodo, deleteTodo, USER_ID } from './api/todos';
 import { Todo } from './types/Todo';
 import { ErrorNotification } from './components/ErrorNotification';
 import { Footer } from './components/Footer/Footer';
@@ -54,6 +54,34 @@ export const App: React.FC = () => {
     };
   }, [errorMessage]);
 
+  const handleAdd = (title: string) => {
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle) {
+      setErrorMessage(ErrorMessage.Empty);
+      return Promise.reject();
+    }
+
+    return addTodo({ userId: USER_ID, title: trimmedTitle, completed: false })
+      .then(newTodo => {
+        setTodos(currentTodos => [...currentTodos, newTodo]);
+      })
+      .catch(() => {
+        setErrorMessage(ErrorMessage.Add);
+        throw new Error();
+      });
+  };
+
+  const handleDelete = (todoId: number) => {
+    return deleteTodo(todoId)
+      .then(() => {
+        setTodos(currentTodos => currentTodos.filter(todo => todo.id !== todoId));
+      })
+      .catch(() => {
+        setErrorMessage(ErrorMessage.Delete);
+      });
+  };
+
   if (!USER_ID) {
     return <UserWarning />;
   }
@@ -63,9 +91,11 @@ export const App: React.FC = () => {
       <h1 className="todoapp__title">todos</h1>
 
       <div className="todoapp__content">
-        <Header />
+        <Header onAdd={handleAdd}/>
 
-        {todos.length > 0 && <TodoList todos={visibleTodos} />}
+        {todos.length > 0 && (
+          <TodoList todos={visibleTodos} onDelete={handleDelete} />
+        )}
 
         {todos.length > 0 && (
           <Footer todos={todos} status={status} setStatus={setStatus} />
@@ -73,7 +103,8 @@ export const App: React.FC = () => {
 
         <ErrorNotification
           errorMessage={errorMessage}
-          onClose={() => setErrorMessage('')}
+          onClose={() => setErrorMessage('')
+          }
         />
       </div>
     </div>
