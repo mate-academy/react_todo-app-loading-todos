@@ -11,31 +11,29 @@ function wait(delay: number) {
 // To have autocompletion and avoid mistypes
 type RequestMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
-function request<T>(
+async function request<TResponse, TData = never>(
   url: string,
   method: RequestMethod = 'GET',
-  data: any = null, // we can send any data to the server
-): Promise<T> {
+  data?: TData,
+): Promise<TResponse> {
   const options: RequestInit = { method };
 
-  if (data) {
-    // We add body and Content-Type only for the requests with data
+  if (data !== undefined) {
     options.body = JSON.stringify(data);
     options.headers = {
       'Content-Type': 'application/json; charset=UTF-8',
     };
   }
 
-  // DON'T change the delay it is required for tests
-  return wait(100)
-    .then(() => fetch(BASE_URL + url, options))
-    .then(response => {
-      if (!response.ok) {
-        throw new Error();
-      }
+  await wait(100);
 
-      return response.json();
-    });
+  const response = await fetch(BASE_URL + url, options);
+
+  if (!response.ok) {
+    throw new Error(`Failed to ${method} ${url}`);
+  }
+
+  return response.json();
 }
 
 export const client = {

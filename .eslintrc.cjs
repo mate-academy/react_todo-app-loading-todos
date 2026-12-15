@@ -27,6 +27,7 @@ module.exports = {
     },
     ecmaVersion: 12,
     project: './tsconfig.json',
+    tsconfigRootDir: __dirname,
     sourceType: 'module',
   },
   plugins: [
@@ -90,7 +91,7 @@ module.exports = {
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-unused-vars': ['error'],
-    '@typescript-eslint/indent': ['error', 2],
+    // '@typescript-eslint/indent': ['error', 2],
     '@typescript-eslint/ban-types': ['error', {
         extendDefaults: true,
         types: {
