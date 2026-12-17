@@ -4,6 +4,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import { UserWarning } from './UserWarning';
 import { getTodos, updateTodo, USER_ID } from './api/todos';
 import { Todo } from './types/Todo';
+import { Header } from './components/Header';
+import { Error } from './components/Error';
+import { Todos } from './components/Todos';
+import { Footer } from './components/Footer';
 
 type Filter = 'all' | 'active' | 'completed';
 
@@ -97,146 +101,26 @@ export const App: React.FC = () => {
       <h1 className="todoapp__title">todos</h1>
 
       <div className="todoapp__content">
-        <header className="todoapp__header">
-          {/* this button should have `active` class only if all todos are completed */}
-          {visibleTodos.length > 0 && (
-            <button
-              type="button"
-              className="todoapp__toggle-all active"
-              data-cy="ToggleAllButton"
-            />
-          )}
-
-          {/* Add a todo on form submit */}
-          <form>
-            <input
-              data-cy="NewTodoField"
-              type="text"
-              className="todoapp__new-todo"
-              placeholder="What needs to be done?"
-            />
-          </form>
-        </header>
+        <Header visibleTodos={visibleTodos} />
 
         {todos.length > 0 && (
           <>
-            <section className="todoapp__main" data-cy="TodoList">
-              {visibleTodos.map(todo => {
-                const { title, completed } = todo;
+            <Todos
+              visibleTodos={visibleTodos}
+              onComplete={handleComplete}
+              onLoading={isLoading}
+            />
 
-                return (
-                  <div
-                    data-cy="Todo"
-                    className={`${completed ? 'todo completed' : 'todo'}`}
-                    key={todo.id}
-                  >
-                    <label className="todo__status-label">
-                      <input
-                        data-cy="TodoStatus"
-                        type="checkbox"
-                        checked={todo.completed}
-                        className="todo__status"
-                        onChange={() => {
-                          handleComplete(todo.id);
-                        }}
-                      />
-                    </label>
-
-                    <span data-cy="TodoTitle" className="todo__title">
-                      {title}
-                    </span>
-
-                    <button
-                      type="button"
-                      className="todo__remove"
-                      data-cy="TodoDelete"
-                    >
-                      ×
-                    </button>
-
-                    <div
-                      data-cy="TodoLoader"
-                      className={`${isLoading ? 'modal overlay is-active' : 'modal overlay'}`}
-                    >
-                      {/* eslint-disable-next-line max-len */}
-                      <div className="modal-background has-background-white-ter" />
-                      <div className="loader" />
-                    </div>
-                  </div>
-                );
-              })}
-            </section>
-
-            <footer className="todoapp__footer" data-cy="Footer">
-              <span className="todo-count" data-cy="TodosCounter">
-                {`${notComletedTodo.length} items left`}
-              </span>
-
-              {/* Active link should have the 'selected' class */}
-              <nav className="filter" data-cy="Filter">
-                <a
-                  href="#/"
-                  className={`filter__link ${filter === 'all' ? 'selected' : ''}`}
-                  data-cy="FilterLinkAll"
-                  onClick={() => {
-                    handleFilter('all');
-                  }}
-                >
-                  All
-                </a>
-
-                <a
-                  href="#/active"
-                  className={`filter__link ${filter === 'active' ? 'selected' : ''}`}
-                  data-cy="FilterLinkActive"
-                  onClick={() => {
-                    handleFilter('active');
-                  }}
-                >
-                  Active
-                </a>
-
-                <a
-                  href="#/completed"
-                  className={`filter__link ${filter === 'completed' ? 'selected' : ''}`}
-                  data-cy="FilterLinkCompleted"
-                  onClick={() => {
-                    handleFilter('completed');
-                  }}
-                >
-                  Completed
-                </a>
-              </nav>
-
-              {/* this button should be disabled if there are no completed todos */}
-              <button
-                type="button"
-                className="todoapp__clear-completed"
-                data-cy="ClearCompletedButton"
-              >
-                Clear completed
-              </button>
-            </footer>
+            <Footer
+              notComletedTodo={notComletedTodo}
+              onFilter={handleFilter}
+              filter={filter}
+            />
           </>
         )}
       </div>
 
-      <div
-        data-cy="ErrorNotification"
-        className={`${
-          errorMessage
-            ? 'notification is-danger is-light has-text-weight-normal'
-            : 'notification is-danger is-light has-text-weight-normal hidden'
-        }`}
-      >
-        <button
-          data-cy="HideErrorButton"
-          type="button"
-          className="delete"
-          onClick={handleErrorClose}
-        />
-        {errorMessage}
-      </div>
+      <Error message={errorMessage} onClose={handleErrorClose} />
     </div>
   );
 };
