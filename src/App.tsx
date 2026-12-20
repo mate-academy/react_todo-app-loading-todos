@@ -16,7 +16,7 @@ export const App: React.FC = () => {
     if (!USER_ID) {
       return;
     }
-
+ 
     setLoading(true);
     setErrorMessage('');
     getTodos()
@@ -68,7 +68,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className={classNames('todoapp__toggle-all', {
-              'active': allCompleted,
+              active: allCompleted,
             })}
             data-cy="ToggleAllButton"
           />
@@ -85,22 +85,17 @@ export const App: React.FC = () => {
         </header>
 
         {todos.length > 0 && (
-          <section 
-            className="todoapp__main" 
-            data-cy="TodoList"
-          >
+          <section className="todoapp__main" data-cy="TodoList">
             {visibleTodos.map(todo => {
               return (
-                <div 
-                  data-cy="Todo" 
+                <div
+                  data-cy="Todo"
                   className={classNames('todo', {
-                    'completed': todo.completed,
-                  })} 
+                    completed: todo.completed,
+                  })}
                   key={todo.id}
                 >
-                  <label 
-                    className="todo__status-label"
-                  >
+                  <label className="todo__status-label">
                     <input
                       data-cy="TodoStatus"
                       type="checkbox"
@@ -114,21 +109,29 @@ export const App: React.FC = () => {
                     {todo.title}
                   </span>
 
-                  <button type="button" className="todo__remove" data-cy="TodoDelete">
+                  <button
+                    type="button"
+                    className="todo__remove"
+                    data-cy="TodoDelete"
+                  >
                     ×
                   </button>
 
                   {/* 'is-active' class puts this modal on top of the todo */}
-                  <div 
-                    data-cy="TodoLoader" 
+                  <div
+                    data-cy="TodoLoader"
                     className={classNames('modal overlay', {
                       'is-active': loading,
-                    })}>
-                    <div className="modal-background has-background-white-ter" />
+                    })}
+                  >
+                    <div
+                      className="modal-background 
+                      has-background-white-ter"
+                    />
                     <div className="loader" />
                   </div>
                 </div>
-              )
+              );
             })}
           </section>
         )}
@@ -145,7 +148,7 @@ export const App: React.FC = () => {
               <a
                 href="#/"
                 className={classNames('filter__link', {
-                  'selected': filter === 'all',
+                  selected: filter === 'all',
                 })}
                 data-cy="FilterLinkAll"
                 onClick={() => setFilter('all')}
@@ -156,7 +159,7 @@ export const App: React.FC = () => {
               <a
                 href="#/active"
                 className={classNames('filter__link', {
-                  'selected': filter === 'active',
+                  selected: filter === 'active',
                 })}
                 data-cy="FilterLinkActive"
                 onClick={() => setFilter('active')}
@@ -167,7 +170,7 @@ export const App: React.FC = () => {
               <a
                 href="#/completed"
                 className={classNames('filter__link', {
-                  'selected': filter === 'completed',
+                  selected: filter === 'completed',
                 })}
                 data-cy="FilterLinkCompleted"
                 onClick={() => setFilter('completed')}
@@ -192,14 +195,16 @@ export const App: React.FC = () => {
       <div
         data-cy="ErrorNotification"
         className={classNames('notification is-danger', {
-          'hidden': !errorMessage,
+          hidden: !errorMessage,
         })}
       >
-        <button 
-          data-cy="HideErrorButton" 
-          type="button" 
+        <button
+          data-cy="HideErrorButton"
+          type="button"
           className="delete"
-          onClick={() => {setErrorMessage('')}} 
+          onClick={() => {
+            setErrorMessage('');
+          }}
         />
         {errorMessage}
         {/* <br />
