@@ -4,13 +4,13 @@ import { Todo } from '../../types/Todo';
 type Props = {
   visibleTodos: Todo[];
   onComplete: (id: number) => void;
-  onLoading: boolean;
+  isLoading: boolean;
 };
 
 export const Todos: React.FC<Props> = ({
   visibleTodos,
   onComplete,
-  onLoading,
+  isLoading,
 }) => {
   return (
     <section className="todoapp__main" data-cy="TodoList">
@@ -23,14 +23,17 @@ export const Todos: React.FC<Props> = ({
             className={`${completed ? 'todo completed' : 'todo'}`}
             key={todo.id}
           >
-            <label className="todo__status-label">
+            <label className="todo__status-label" htmlFor={`todo-${todo.id}`}>
               <input
+                id={`todo-${todo.id}`}
                 data-cy="TodoStatus"
                 type="checkbox"
                 checked={todo.completed}
                 className="todo__status"
-                onChange={onComplete}
+                onChange={() => onComplete(todo.id)}
               />
+
+              <span className="visually-hidden">Mark todo as completed</span>
             </label>
 
             <span data-cy="TodoTitle" className="todo__title">
@@ -43,7 +46,7 @@ export const Todos: React.FC<Props> = ({
 
             <div
               data-cy="TodoLoader"
-              className={`${onLoading ? 'modal overlay is-active' : 'modal overlay'}`}
+              className={`${isLoading ? 'modal overlay is-active' : 'modal overlay'}`}
             >
               {/* eslint-disable-next-line max-len */}
               <div className="modal-background has-background-white-ter" />

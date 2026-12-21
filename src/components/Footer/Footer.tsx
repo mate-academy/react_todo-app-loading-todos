@@ -1,23 +1,22 @@
 import React from 'react';
 import { Todo } from '../../types/Todo';
-
-type Filter = 'all' | 'active' | 'completed';
+import { Filter } from '../../types/Filter';
 
 type Props = {
-  notComletedTodo: Todo[];
+  notComletedTodos: Todo[];
   onFilter: (query: Filter) => void;
   filter: string;
 };
 
 export const Footer: React.FC<Props> = ({
-  notComletedTodo,
+  notComletedTodos,
   onFilter,
   filter,
 }) => {
   return (
     <footer className="todoapp__footer" data-cy="Footer">
       <span className="todo-count" data-cy="TodosCounter">
-        {`${notComletedTodo.length} items left`}
+        {`${notComletedTodos.length} items left`}
       </span>
 
       <nav className="filter" data-cy="Filter">

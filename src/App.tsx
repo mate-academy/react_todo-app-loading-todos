@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable jsx-a11y/control-has-associated-label */
 import React, { useEffect, useState, useRef } from 'react';
 import { UserWarning } from './UserWarning';
 import { getTodos, updateTodo, USER_ID } from './api/todos';
@@ -18,7 +16,7 @@ export const App: React.FC = () => {
   const [filter, setFilter] = useState<Filter>('all');
   const timerId = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const notComletedTodo = todos.filter(todo => todo.completed === false);
+  const notComletedTodos = todos.filter(todo => todo.completed === false);
 
   const handleErrorClose = () => {
     setErrorMessage('');
@@ -108,11 +106,11 @@ export const App: React.FC = () => {
             <Todos
               visibleTodos={visibleTodos}
               onComplete={handleComplete}
-              onLoading={isLoading}
+              isLoading={isLoading}
             />
 
             <Footer
-              notComletedTodo={notComletedTodo}
+              notComletedTodos={notComletedTodos}
               onFilter={handleFilter}
               filter={filter}
             />
