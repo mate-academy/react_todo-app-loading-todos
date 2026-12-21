@@ -10,7 +10,7 @@ type Error =
   | 'Unable to delete a todo'
   | 'Unable to update a todo';
 
-type Filter = 'all' | 'active' | 'completed';
+export type Filter = 'all' | 'active' | 'completed';
 
 export function useApp() {
   const [todos, setTodos] = useState<Todo[]>([]);
