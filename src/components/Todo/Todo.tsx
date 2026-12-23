@@ -13,15 +13,16 @@ export const Todo: React.FC<Props> = ({ todo }) => {
         completed: todo.completed,
       })}
     >
-      <label className="todo__status-label" htmlFor={`todo-status-${todo.id}`}>
+      <label
+        className="todo__status-label"
+        aria-label={`Change status of ${todo.title}`}
+      >
         <input
           data-cy="TodoStatus"
-          id={`todo-status-${todo.id}`}
           type="checkbox"
           className="todo__status"
           checked={todo.completed}
         />
-        <span className="visually-hidden">Mark todo as complete</span>
       </label>
 
       <span data-cy="TodoTitle" className="todo__title">
