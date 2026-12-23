@@ -21,16 +21,6 @@ export const ErrorNotification = memo(function ErrorNotification(props: Props) {
         onClick={() => props.setErrorText('')}
         className="delete"
       />
-      {/* show only one message at a time */}
-      {/* Unable to load todos
-      <br />
-      Title should not be empty
-      <br />
-      Unable to add a todo
-      <br />
-      Unable to delete a todo
-      <br />
-      Unable to update a todo */}
       {props.errorText}
     </div>
   );

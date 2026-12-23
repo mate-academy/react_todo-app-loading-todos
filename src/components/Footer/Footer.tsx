@@ -19,10 +19,8 @@ export const Footer = memo(function Footer({
         {todosCounter} items left
       </span>
 
-      {/* Active link should have the 'selected' class */}
       <Filter setFilterValue={setFilterValue} filterValue={filterValue} />
 
-      {/* this button should be disabled if there are no completed todos */}
       <button
         type="button"
         className="todoapp__clear-completed"
