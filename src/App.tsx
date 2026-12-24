@@ -1,62 +1,32 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable jsx-a11y/control-has-associated-label */
-import React, { useEffect, useState } from 'react';
+
+import React from 'react';
+import classNames from 'classnames';
+
 import { UserWarning } from './UserWarning';
-import { getTodos, USER_ID } from './api/todos';
+import { USER_ID } from './api/todos';
 
 import { Filter } from './components/Filter/Filter';
 import { TodoList } from './components/TodoList/TodoList';
 import { NewTodo } from './components/NewTodo/NewTodo';
-import { Todo } from './types/Todo';
-import classNames from 'classnames';
-import { StatusFilter } from './types/StatusFilter';
+import { useTodos } from './hooks/useTodos';
 
 export const App: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [currentFilter, setCurrentFilter] = useState<StatusFilter>('All');
-
-  useEffect(() => {
-    setErrorMessage('');
-
-    getTodos()
-      .then(setTodos)
-      .catch(() => {
-        setErrorMessage('Unable to load todos');
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!errorMessage) {
-      return;
-    }
-
-    const timerId = setTimeout(() => {
-      setErrorMessage('');
-    }, 3000);
-
-    return () => clearTimeout(timerId);
-  }, [errorMessage]);
+  const {
+    todos,
+    errorMessage,
+    setErrorMessage,
+    currentFilter,
+    setCurrentFilter,
+    filteredTodos,
+    activeTodosCount,
+    completedTodosCount,
+  } = useTodos();
 
   if (!USER_ID) {
     return <UserWarning />;
   }
-
-  const filteredTodos = todos.filter(todo => {
-    switch (currentFilter) {
-      case 'Active':
-        return !todo.completed;
-
-      case 'Completed':
-        return todo.completed;
-
-      default:
-        return true;
-    }
-  });
-
-  const activeTodosCount = todos.filter(current => !current.completed).length;
-  const completedTodosCount = todos.length - activeTodosCount;
 
   return (
     <div className="todoapp">
@@ -122,16 +92,8 @@ export const App: React.FC = () => {
           className="delete"
           onClick={() => setErrorMessage('')}
         />
-        {/* show only one message at a time */}
+
         {errorMessage}
-        {/*         <br />
-        Title should not be empty
-        <br />
-        Unable to add a todo
-        <br />
-        Unable to delete a todo
-        <br />
-        Unable to update a todo */}
       </div>
     </div>
   );
