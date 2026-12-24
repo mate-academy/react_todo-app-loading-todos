@@ -14,7 +14,7 @@ import { useTodos } from './hooks/useTodos';
 export const App: React.FC = () => {
   const { todos, errorText, setErrorText } = useTodos();
   const { filteredTodos, filterValue, setFilterValue } = useTodoFilter(todos);
-  const todosCounter = filteredTodos.filter(todo => !todo.completed).length;
+  const todosCounter = todos.filter(todo => !todo.completed).length;
 
   useErrorDismiss({ errorText, setErrorText });
 
