@@ -1,27 +1,21 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable jsx-a11y/control-has-associated-label */
-import React, { useState } from 'react';
 import { UserWarning } from './UserWarning';
 import { USER_ID } from './api/todos';
 import { TodoList } from './components/TodoList';
 import { Footer } from './components/Footer';
 import { ErrorNotification } from './components/ErrorNotification';
 import { NewTodoField } from './components/NewTodoField';
-import { Todo } from './types/Todo';
-import { FilterValues } from './types/FilterValues';
 import classNames from 'classnames';
 import { useTodoFilter } from './hooks/useTodoFilter';
 import { useErrorDismiss } from './hooks/useErrorDismiss';
 import { useTodos } from './hooks/useTodos';
 
 export const App: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [errorText, setErrorText] = useState<string>('');
-  const [filterValue, setFilterValue] = useState<FilterValues>('All');
-  const todosCounter = todos.filter(todo => !todo.completed).length;
-  const filteredTodos = useTodoFilter(todos, filterValue);
+  const { todos, errorText, setErrorText } = useTodos();
+  const { filteredTodos, filterValue, setFilterValue } = useTodoFilter(todos);
+  const todosCounter = filteredTodos.filter(todo => !todo.completed).length;
 
-  useTodos({ setTodos, setErrorText });
   useErrorDismiss({ errorText, setErrorText });
 
   if (!USER_ID) {

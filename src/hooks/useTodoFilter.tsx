@@ -1,9 +1,11 @@
 import { Todo } from '../types/Todo';
 import { FilterValues } from '../types/FilterValues';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
-export const useTodoFilter = (todos: Todo[], filterValue: FilterValues) => {
-  return useMemo(() => {
+export const useTodoFilter = (todos: Todo[]) => {
+  const [filterValue, setFilterValue] = useState<FilterValues>('All');
+
+  const filteredTodos = useMemo(() => {
     return todos.filter((todo: Todo) => {
       if (filterValue === 'Completed') {
         return todo.completed;
@@ -16,4 +18,6 @@ export const useTodoFilter = (todos: Todo[], filterValue: FilterValues) => {
       return true;
     });
   }, [todos, filterValue]);
+
+  return { filteredTodos, filterValue, setFilterValue };
 };

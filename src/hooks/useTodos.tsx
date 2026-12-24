@@ -1,13 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { getTodos } from '../api/todos';
 import { Todo } from '../types/Todo';
 
-type Props = {
-  setTodos: (todos: Todo[]) => void;
-  setErrorText: (errorText: string) => void;
-};
+export const useTodos = () => {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [errorText, setErrorText] = useState('');
 
-export const useTodos = ({ setTodos, setErrorText }: Props) => {
   useEffect(() => {
     getTodos()
       .then(setTodos)
@@ -15,4 +13,6 @@ export const useTodos = ({ setTodos, setErrorText }: Props) => {
         setErrorText('Unable to load todos');
       });
   }, []);
+
+  return { todos, setTodos, errorText, setErrorText };
 };
